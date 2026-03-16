@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rajat Audit — ZIP File Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📦</span>
+        <div>
+          <h1>Rajat Audit</h1>
+          <p>ZIP File Manager</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="storageTag" class="badge badge-blue">Local</span>
+        <span id="authTag" class="badge badge-gray">Auth Off</span>
+        <div class="api-key-wrap">
+          <input type="password" id="apiKeyInput" placeholder="API Key (if required)" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <nav>
+    <button class="nav-btn active" data-tab="create">Create ZIP</button>
+    <button class="nav-btn" data-tab="extract">Extract ZIP</button>
+    <button class="nav-btn" data-tab="list">List Contents</button>
+    <button class="nav-btn" data-tab="manage">Manage ZIP</button>
+    <button class="nav-btn" data-tab="audit">Audit Logs</button>
+  </nav>
+
+  <!-- ── Main ───────────────────────────────────────────────────────────── -->
+  <main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ── Tab: Create ZIP ────────────────────────────────────────────── -->
+    <section id="tab-create" class="tab active">
+      <div class="card">
+        <h2>Create ZIP Archive</h2>
+        <p class="subtitle">Upload one or more files to bundle them into a ZIP archive.</p>
+
+        <div class="form-group">
+          <label>Archive Name (optional)</label>
+          <input type="text" id="createZipName" placeholder="e.g. my-archive" />
+        </div>
+
+        <div class="drop-zone" id="createDropZone">
+          <div class="drop-icon">📂</div>
+          <p>Drag & drop files here, or <label for="createFileInput" class="link">browse</label></p>
+          <input type="file" id="createFileInput" multiple hidden />
+          <p class="drop-hint">Max 20 files · 50MB each</p>
+        </div>
+
+        <div id="createFileList" class="file-list hidden"></div>
+
+        <button class="btn btn-primary" id="createBtn" disabled>
+          <span class="btn-icon">⚡</span> Create ZIP
+        </button>
+
+        <div id="createResult" class="result hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── Tab: Extract ZIP ───────────────────────────────────────────── -->
+    <section id="tab-extract" class="tab hidden">
+      <div class="card">
+        <h2>Extract ZIP Archive</h2>
+        <p class="subtitle">Upload a ZIP file to extract its contents on the server.</p>
+
+        <div class="drop-zone" id="extractDropZone">
+          <div class="drop-icon">📤</div>
+          <p>Drag & drop a <strong>.zip</strong> file, or <label for="extractFileInput" class="link">browse</label></p>
+          <input type="file" id="extractFileInput" accept=".zip" hidden />
+        </div>
+
+        <div id="extractFileName" class="selected-file hidden"></div>
+
+        <button class="btn btn-primary" id="extractBtn" disabled>
+          <span class="btn-icon">📦</span> Extract
+        </button>
+
+        <div id="extractResult" class="result hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── Tab: List Contents ─────────────────────────────────────────── -->
+    <section id="tab-list" class="tab hidden">
+      <div class="card">
+        <h2>List ZIP Contents</h2>
+        <p class="subtitle">Inspect all entries inside a ZIP without extracting.</p>
+
+        <div class="drop-zone" id="listDropZone">
+          <div class="drop-icon">🔍</div>
+          <p>Drag & drop a <strong>.zip</strong> file, or <label for="listFileInput" class="link">browse</label></p>
+          <input type="file" id="listFileInput" accept=".zip" hidden />
+        </div>
+
+        <div id="listFileName" class="selected-file hidden"></div>
+
+        <button class="btn btn-primary" id="listBtn" disabled>
+          <span class="btn-icon">📋</span> List Contents
+        </button>
+
+        <div id="listResult" class="result hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── Tab: Manage ZIP ────────────────────────────────────────────── -->
+    <section id="tab-manage" class="tab hidden">
+      <div class="card">
+        <h2>Manage ZIP Entries</h2>
+        <p class="subtitle">Add or remove files inside a ZIP stored on the server.</p>
+
+        <!-- Add file -->
+        <div class="sub-section">
+          <h3>Add a File</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ZIP Name (on server)</label>
+              <input type="text" id="addZipName" placeholder="e.g. my-archive.zip" />
+            </div>
+            <div class="form-group">
+              <label>New File Name</label>
+              <input type="text" id="addFileName" placeholder="e.g. notes.txt" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>File Content</label>
+            <textarea id="addFileContent" rows="4" placeholder="Enter file content here..."></textarea>
+          </div>
+          <button class="btn btn-success" id="addBtn">
+            <span class="btn-icon">➕</span> Add File
+          </button>
+          <div id="addResult" class="result hidden"></div>
+        </div>
+
+        <hr />
+
+        <!-- Delete entry -->
+        <div class="sub-section">
+          <h3>Delete an Entry</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ZIP Name (on server)</label>
+              <input type="text" id="delZipName" placeholder="e.g. my-archive.zip" />
+            </div>
+            <div class="form-group">
+              <label>Entry Name to Delete</label>
+              <input type="text" id="delEntryName" placeholder="e.g. notes.txt" />
+            </div>
+          </div>
+          <button class="btn btn-danger" id="delBtn">
+            <span class="btn-icon">🗑</span> Delete Entry
+          </button>
+          <div id="delResult" class="result hidden"></div>
+        </div>
+
+        <hr />
+
+        <!-- Stored ZIPs -->
+        <div class="sub-section">
+          <h3>Stored ZIP Files</h3>
+          <button class="btn btn-secondary" id="refreshFilesBtn">
+            <span class="btn-icon">🔄</span> Refresh List
+          </button>
+          <div id="storedFiles" class="file-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Tab: Audit Logs ────────────────────────────────────────────── -->
+    <section id="tab-audit" class="tab hidden">
+      <div class="card">
+        <h2>Audit Logs</h2>
+        <p class="subtitle">All ZIP operations are logged here with timestamps.</p>
+
+        <div class="audit-controls">
+          <select id="auditFilter">
+            <option value="">All Actions</option>
+            <option value="CREATE">CREATE</option>
+            <option value="EXTRACT">EXTRACT</option>
+            <option value="LIST">LIST</option>
+            <option value="ADD">ADD</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+          <input type="number" id="auditLimit" placeholder="Limit (last N)" min="1" max="500" />
+          <button class="btn btn-secondary" id="loadLogsBtn">
+            <span class="btn-icon">🔄</span> Load Logs
+          </button>
+          <button class="btn btn-danger" id="clearLogsBtn">
+            <span class="btn-icon">🗑</span> Clear All
+          </button>
+        </div>
+
+        <div id="auditResult" class="result hidden"></div>
+        <div id="logTable" class="log-table-wrap"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Spinner overlay ────────────────────────────────────────────────── -->
+  <div id="spinner" class="spinner-overlay hidden">
+    <div class="spinner"></div>
+    <p id="spinnerMsg">Processing...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
